@@ -1,0 +1,601 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Travelsphere | Premium Journeys</title>
+  
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;600;800&display=swap" rel="stylesheet">
+  
+  <style>
+    :root {
+      --bg: #020617;
+      --glass: rgba(255, 255, 255, 0.03);
+      --border: rgba(255, 255, 255, 0.08);
+      --text: #f9fafb;
+      --accent: #6366f1;
+      --blob-1: #1e1b4b;
+      --blob-2: #312e81;
+    }
+
+    [data-theme="light"] {
+      --bg: #f8fafc;
+      --glass: rgba(0, 0, 0, 0.02);
+      --border: rgba(0, 0, 0, 0.08);
+      --text: #0f172a;
+      --accent: #4f46e5;
+      --blob-1: #e0e7ff;
+      --blob-2: #ddd6fe;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      transition: background 0.8s ease, color 0.5s;
+      overflow-x: hidden;
+    }
+
+    /* LOGO & NAVIGATION */
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-decoration: none;
+      color: inherit;
+    }
+
+    .brand-logo {
+      width: 60px; 
+      height: 60px;
+      object-fit: contain;
+      transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275), filter 0.3s;
+      filter: drop-shadow(0 0 8px var(--accent));
+    }
+
+    .logo:hover .brand-logo { transform: rotate(-10deg) scale(1.1); }
+
+    /* MOBILE NAV FIXES */
+    nav {
+      position: fixed; top: 0; width: 100%;
+      z-index: 1000; padding: 1.5rem 0; transition: 0.4s;
+    }
+
+    .nav-scrolled {
+      background: var(--glass);
+      backdrop-filter: blur(20px);
+      padding: 0.8rem 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    /* Accessibility for Links */
+    .nav-link { color: var(--text) !important; font-weight: 500; margin: 0 10px; opacity: 0.7; transition: 0.3s; text-decoration: none;}
+    .nav-link:hover { opacity: 1; color: var(--accent) !important; }
+
+    /* Hamburger Icon */
+    .navbar-toggler { border: none; padding: 0; }
+    .navbar-toggler:focus { box-shadow: none; }
+    .line { width: 25px; height: 2px; background-color: var(--text); display: block; margin: 5px 0; transition: 0.3s; }
+
+    /* SCROLL PROGRESS */
+    #scrollProgress {
+      position: fixed; top: 0; left: 0; height: 4px;
+      background: var(--accent); width: 0%; z-index: 2001; transition: width 0.1s;
+    }
+
+    /* ANIMATED BACKGROUND */
+    .bg-mesh {
+      position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+      z-index: -1; filter: blur(80px);
+    }
+
+    .blob {
+      position: absolute; width: 600px; height: 600px; border-radius: 50%;
+      background: var(--blob-1); animation: float 25s infinite alternate; opacity: 0.6;
+    }
+    .blob-2 { right: -10%; top: 20%; background: var(--blob-2); animation-delay: -5s; }
+
+    @keyframes float {
+      from { transform: translate(-10%, -10%) scale(1); }
+      to { transform: translate(15%, 15%) scale(1.1); }
+    }
+
+    /* HERO & SEARCH */
+    .hero { height: 70vh; display: flex; align-items: center; justify-content: center; text-align: center; }
+    .hero h1 { font-size: clamp(3rem, 8vw, 5rem); font-weight: 800; letter-spacing: -2px; }
+
+    .search-container { max-width: 600px; margin: -40px auto 60px; position: relative; z-index: 100; }
+    .search-bar {
+      width: 100%; padding: 18px 30px; border-radius: 50px;
+      background: var(--glass); border: 1px solid var(--border);
+      backdrop-filter: blur(20px); color: var(--text);
+      font-size: 1.1rem; outline: none; transition: 0.3s;
+    }
+
+    /* CARDS */
+    .dest-card {
+      background: var(--glass); border: 1px solid var(--border);
+      border-radius: 28px; overflow: hidden; height: 100%;
+      transition: 0.4s cubic-bezier(0.2, 1, 0.3, 1);
+      backdrop-filter: blur(10px); display: flex; flex-direction: column; position: relative;
+    }
+    .dest-card:hover { transform: translateY(-12px); border-color: var(--accent); }
+
+    .weather-badge {
+      position: absolute; top: 20px; right: 20px; background: rgba(0,0,0,0.5);
+      padding: 5px 12px; border-radius: 20px; font-size: 0.75rem; font-weight: 600;
+      backdrop-filter: blur(5px); border: 1px solid rgba(255,255,255,0.2); color: white;
+    }
+
+    .card-img-container { height: 180px; overflow: hidden; margin: 10px; border-radius: 20px; }
+    .card-img-container img { width: 100%; height: 100%; object-fit: cover; transition: 0.6s; }
+
+    /* UI ELEMENTS */
+    .btn-main {
+      background: var(--accent); color: white !important;
+      padding: 12px 25px; border-radius: 50px;
+      text-decoration: none; font-weight: 600; transition: 0.3s; border: none;
+    }
+    .btn-main:hover { transform: scale(1.05); filter: brightness(1.2); }
+
+    .glass-panel {
+      background: var(--glass); border: 1px solid var(--border);
+      border-radius: 30px; padding: 2.5rem; backdrop-filter: blur(15px);
+    }
+
+    .sort-btn {
+      background: none; border: 1px solid var(--border);
+      color: var(--text); padding: 5px 15px; border-radius: 10px;
+      font-size: 0.8rem; cursor: pointer; transition: 0.3s;
+    }
+    .sort-btn:hover { background: var(--accent); color: white; }
+
+    /* TABLE */
+    .table { color: var(--text) !important; border-collapse: separate; border-spacing: 0 10px; }
+    .package-row { background: var(--glass); transition: 0.3s ease; }
+    .package-row:hover { background: rgba(99, 102, 241, 0.1) !important; transform: translateX(5px); }
+    .text-accent { color: var(--accent) !important; }
+
+    .hotel-tag {
+      background: rgba(255,255,255,0.05); padding: 3px 10px; border-radius: 6px;
+      font-size: 0.7rem; margin-right: 5px; border: 1px solid var(--border);
+      display: inline-block; text-transform: uppercase; letter-spacing: 0.5px;
+    }
+
+    /* ABOUT SECTION BOX STYLES */
+    .about-glass-card {
+      background: var(--glass);
+      border: 1px solid var(--border);
+      border-radius: 40px;
+      padding: 3.5rem;
+      backdrop-filter: blur(25px);
+      -webkit-backdrop-filter: blur(25px);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .accent-pill {
+      background: rgba(99, 102, 241, 0.1);
+      color: var(--accent);
+      padding: 6px 16px;
+      border-radius: 100px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      display: inline-block;
+      border: 1px solid rgba(99, 102, 241, 0.2);
+    }
+
+    .stat-box h3 {
+      font-size: 2.5rem;
+      font-weight: 800;
+      background: linear-gradient(45deg, var(--accent), #a78bfa);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    /* FEEDBACK SLIDER */
+    .testimonial-card {
+      padding: 20px;
+      border-left: 3px solid var(--accent);
+      margin: 20px 0;
+      font-style: italic;
+      opacity: 0.8;
+    }
+
+    /* SOCIALS */
+    .social-link {
+      font-size: 1.5rem;
+      color: var(--text);
+      opacity: 0.5;
+      margin: 0 15px;
+      transition: 0.3s;
+      text-decoration: none;
+    }
+    .social-link:hover { opacity: 1; color: var(--accent); transform: translateY(-3px); }
+
+    /* POPUP */
+    .popup {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.9);
+      display: none; align-items: center; justify-content: center;
+      z-index: 2000; backdrop-filter: blur(10px); padding: 20px;
+    }
+    .popup:target { display: flex; }
+    .popup-content {
+      background: var(--bg); border: 1px solid var(--border);
+      width: 100%; max-width: 550px; padding: 2.5rem;
+      border-radius: 35px; position: relative;
+    }
+    .close-btn { position: absolute; right: 25px; top: 20px; font-size: 2rem; text-decoration: none; color: var(--text); }
+
+    [data-theme="light"] .brand-logo { filter: drop-shadow(0 0 2px rgba(0,0,0,0.1)); }
+    .form-control { color: var(--text) !important; }
+  </style>
+</head>
+
+<body>
+  <div id="scrollProgress"></div>
+
+  <div class="bg-mesh">
+    <div class="blob"></div>
+    <div class="blob blob-2"></div>
+  </div>
+
+  <nav id="navbar" class="navbar navbar-expand-lg">
+    <div class="container">
+      <div class="logo">
+        <img src="travelsphere.png" alt="Travelsphere" class="brand-logo">
+        <span class="fw-800 fs-4">TRAVELSPHERE <small class="fs-6 opacity-50 fw-light">Global</small></span>
+      </div>
+
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+        <span class="line"></span>
+        <span class="line"></span>
+        <span class="line"></span>
+      </button>
+
+      <div class="collapse navbar-collapse" id="navbarNav">
+        <div class="navbar-nav ms-auto align-items-center mt-3 mt-lg-0">
+          <a class="nav-link" href="#home">Home</a>
+          <a class="nav-link" href="#destinations">Destinations</a>
+          <a class="nav-link" href="#menu">Packages</a>
+          <a class="nav-link" href="#register">Register</a>
+          <a class="nav-link" href="#about">About</a>
+          <button class="theme-btn ms-lg-3" onclick="toggleTheme()" id="theme-icon" style="background:none; border:none; font-size: 1.2rem; cursor:pointer;">🌙</button>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <section class="hero" id="home">
+    <div class="container">
+      <h1 class="mb-4">Elegance in <br><span style="color: var(--accent)">Every Expedition.</span></h1>
+      <p class="lead opacity-60">Handpicked destinations for the discerning traveler.</p>
+    </div>
+  </section>
+
+  <div class="container search-container">
+    <input type="text" id="destinationSearch" class="search-bar" placeholder="Where do you want to go?" onkeyup="filterDestinations()">
+  </div>
+
+  <div class="container py-5" id="destinations">
+    <div class="row g-4" id="destinationGrid">
+      <div class="col-md-6 col-lg-3 dest-item" data-name="india">
+        <div class="dest-card p-2">
+          <span class="weather-badge">☀️ 32°C</span>
+          <div class="card-img-container"><img src="indian.png" alt="India"></div>
+          <div class="p-3 flex-grow-1 d-flex flex-column">
+            <h5 class="fw-bold">INDIA</h5>
+            <p class="small opacity-60">Ancient heritage meets modern luxury.</p>
+            <a href="#india-popup" class="btn-main btn-sm w-100 text-center mt-auto">Details</a>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-6 col-lg-3 dest-item" data-name="greece">
+        <div class="dest-card p-2">
+          <span class="weather-badge">⛅ 24°C</span>
+          <div class="card-img-container"><img src="greece.png" alt="Greece"></div>
+          <div class="p-3 flex-grow-1 d-flex flex-column">
+            <h5 class="fw-bold">GREECE</h5>
+            <p class="small opacity-60">The cradle of Western civilization.</p>
+            <a href="#greece-popup" class="btn-main btn-sm w-100 text-center mt-auto">Details</a>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-6 col-lg-3 dest-item" data-name="italy">
+        <div class="dest-card p-2">
+          <span class="weather-badge">☁️ 18°C</span>
+          <div class="card-img-container"><img src="italy.png" alt="Italy"></div>
+          <div class="p-3 flex-grow-1 d-flex flex-column">
+            <h5 class="fw-bold">ITALY</h5>
+            <p class="small opacity-60">Masterpieces of art, food, and life.</p>
+            <a href="#italy-popup" class="btn-main btn-sm w-100 text-center mt-auto">Details</a>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-6 col-lg-3 dest-item" data-name="thailand">
+        <div class="dest-card p-2">
+          <span class="weather-badge">🌧️ 29°C</span>
+          <div class="card-img-container"><img src="thailand.png" alt="Thailand"></div>
+          <div class="p-3 flex-grow-1 d-flex flex-column">
+            <h5 class="fw-bold">THAILAND</h5>
+            <p class="small opacity-60">Tropical bliss and vibrant night markets.</p>
+            <a href="#thailand-popup" class="btn-main btn-sm w-100 text-center mt-auto">Details</a>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-6 col-lg-3 dest-item" data-name="london">
+        <div class="dest-card p-2">
+          <span class="weather-badge">🌫️ 12°C</span>
+          <div class="card-img-container"><img src="london.png" alt="London"></div>
+          <div class="p-3 flex-grow-1 d-flex flex-column">
+            <h5 class="fw-bold">LONDON</h5>
+            <p class="small opacity-60">Royal history in a modern skyline.</p>
+            <a href="#london-popup" class="btn-main btn-sm w-100 text-center mt-auto">Details</a>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-6 col-lg-3 dest-item" data-name="maldives">
+        <div class="dest-card p-2">
+          <span class="weather-badge">☀️ 30°C</span>
+          <div class="card-img-container"><img src="maldives.png" alt="Maldives"></div>
+          <div class="p-3 flex-grow-1 d-flex flex-column">
+            <h5 class="fw-bold">MALDIVES</h5>
+            <p class="small opacity-60">The ultimate overwater sanctuary.</p>
+            <a href="#maldives-popup" class="btn-main btn-sm w-100 text-center mt-auto">Details</a>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-6 col-lg-3 dest-item" data-name="indonesia">
+        <div class="dest-card p-2">
+          <span class="weather-badge">☀️ 28°C</span>
+          <div class="card-img-container"><img src="indonesia.png" alt="Indonesia"></div>
+          <div class="p-3 flex-grow-1 d-flex flex-column">
+            <h5 class="fw-bold">INDONESIA</h5>
+            <p class="small opacity-60">Bali temples and Komodo jungles.</p>
+            <a href="#indonesia-popup" class="btn-main btn-sm w-100 text-center mt-auto">Details</a>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-6 col-lg-3 dest-item" data-name="brazil">
+        <div class="dest-card p-2">
+          <span class="weather-badge">☀️ 31°C</span>
+          <div class="card-img-container"><img src="brazil.png" alt="Brazil"></div>
+          <div class="p-3 flex-grow-1 d-flex flex-column">
+            <h5 class="fw-bold">BRAZIL</h5>
+            <p class="small opacity-60">Nature's power and city rhythm.</p>
+            <a href="#brazil-popup" class="btn-main btn-sm w-100 text-center mt-auto">Details</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <section id="menu" class="container py-5">
+    <div class="glass-panel border-0 shadow-lg">
+      <div class="d-md-flex justify-content-between align-items-center mb-5 text-center text-md-start">
+        <div>
+          <h2 class="fw-800 mb-1">Exclusive Curations</h2>
+          <p class="opacity-50 small">Premium all-inclusive packages for 2026</p>
+        </div>
+        <div class="d-flex gap-2 justify-content-center mt-3 mt-md-0">
+          <button class="sort-btn" onclick="sortPackages('asc')">↑ Lower Price</button>
+          <button class="sort-btn" onclick="sortPackages('desc')">↓ Higher Price</button>
+        </div>
+      </div>
+
+      <div class="table-responsive">
+        <table class="table table-borderless align-middle" id="packageTable">
+          <thead>
+            <tr class="small opacity-50 text-uppercase tracking-wider">
+              <th class="ps-4">Destination</th>
+              <th>Stay</th>
+              <th>Inclusions</th>
+              <th class="text-center">Price (INR)</th>
+              <th class="text-end pe-4">Action</th>
+            </tr>
+          </thead>
+          <tbody id="packageBody">
+            <tr data-price="90000" class="package-row">
+              <td class="ps-4 py-4"><span class="fw-bold">India</span></td>
+              <td>12 Days</td>
+              <td><span class="hotel-tag">Flights</span><span class="hotel-tag">5★ Hotels</span></td>
+              <td class="text-center fw-800 text-accent">90,000</td>
+              <td class="text-end pe-4"><a href="#register" class="btn-main btn-sm">Book Now</a></td>
+            </tr>
+            <tr data-price="100000" class="package-row">
+                <td class="ps-4 py-4"><span class="fw-bold">Greece</span></td>
+                <td>8 Days</td>
+                <td><span class="hotel-tag">Cruise</span><span class="hotel-tag">Luxury Stay</span></td>
+                <td class="text-center fw-800 text-accent">1,00,000</td>
+                <td class="text-end pe-4"><a href="#register" class="btn-main btn-sm">Book Now</a></td>
+              </tr>
+              <tr data-price="150000" class="package-row">
+                <td class="ps-4 py-4"><span class="fw-bold">Italy</span></td>
+                <td>10 Days</td>
+                <td><span class="hotel-tag">Wine Tours</span><span class="hotel-tag">Villas</span></td>
+                <td class="text-center fw-800 text-accent">1,50,000</td>
+                <td class="text-end pe-4"><a href="#register" class="btn-main btn-sm">Book Now</a></td>
+              </tr>
+              <tr data-price="140000" class="package-row">
+                <td class="ps-4 py-4"><span class="fw-bold">Thailand</span></td>
+                <td>11 Days</td>
+                <td><span class="hotel-tag">Island Hopping</span><span class="hotel-tag">Spa</span></td>
+                <td class="text-center fw-800 text-accent">1,40,000</td>
+                <td class="text-end pe-4"><a href="#register" class="btn-main btn-sm">Book Now</a></td>
+              </tr>
+              <tr data-price="250000" class="package-row">
+                <td class="ps-4 py-4"><span class="fw-bold">London</span></td>
+                <td>6 Days</td>
+                <td><span class="hotel-tag">VIP Entry</span><span class="hotel-tag">The Savoy</span></td>
+                <td class="text-center fw-800 text-accent">2,50,000</td>
+                <td class="text-end pe-4"><a href="#register" class="btn-main btn-sm">Book Now</a></td>
+              </tr>
+              <tr data-price="175000" class="package-row">
+                <td class="ps-4 py-4"><span class="fw-bold">Maldives</span></td>
+                <td>5 Days</td>
+                <td><span class="hotel-tag">Overwater Villa</span><span class="hotel-tag">Scuba</span></td>
+                <td class="text-center fw-800 text-accent">1,75,000</td>
+                <td class="text-end pe-4"><a href="#register" class="btn-main btn-sm">Book Now</a></td>
+              </tr>
+              <tr data-price="300000" class="package-row">
+                <td class="ps-4 py-4"><span class="fw-bold">Indonesia</span></td>
+                <td>8 Days</td>
+                <td><span class="hotel-tag">Private Butler</span><span class="hotel-tag">Yoga</span></td>
+                <td class="text-center fw-800 text-accent">3,00,000</td>
+                <td class="text-end pe-4"><a href="#register" class="btn-main btn-sm">Book Now</a></td>
+              </tr>
+              <tr data-price="250000" class="package-row">
+                <td class="ps-4 py-4"><span class="fw-bold">Brazil</span></td>
+                <td>10 Days</td>
+                <td><span class="hotel-tag">Rio Tour</span><span class="hotel-tag">All-Inc</span></td>
+                <td class="text-center fw-800 text-accent">2,50,000</td>
+                <td class="text-end pe-4"><a href="#register" class="btn-main btn-sm">Book Now</a></td>
+              </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section id="register" class="container py-5">
+    <div class="row justify-content-center">
+      <div class="col-md-5">
+        <div class="glass-panel text-center">
+          <h2 class="fw-800 mb-4">Reservation</h2>
+          <form id="regForm" onsubmit="handleRegister(event)">
+            <input type="text" id="regName" class="form-control mb-3 bg-transparent py-3 rounded-pill px-4 border-secondary" placeholder="Full Name" required>
+            <input type="email" class="form-control mb-4 bg-transparent py-3 rounded-pill px-4 border-secondary" placeholder="Email" required>
+            <button type="submit" id="submitBtn" class="btn-main w-100 py-3">Claim My Spot</button>
+          </form>
+          <div id="regSuccess" class="mt-3 text-success fw-bold d-none">✨ Successfully registered! We'll contact you shortly.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="about" class="container py-5">
+    <div class="about-glass-card">
+      <div class="row align-items-center g-5">
+        <div class="col-lg-5">
+          <div class="about-img-wrapper">
+            <img src="https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=800&q=80" alt="Luxury Travel" style="width: 100%; height: 400px; object-fit: cover; border-radius: 30px;">
+          </div>
+        </div>
+        <div class="col-lg-7">
+          <div class="ps-lg-4">
+            <div class="accent-pill mb-3">OUR PHILOSOPHY</div>
+            <h2 class="fw-800 mb-4 display-5">Redefining the Art of <span style="color: var(--accent)">Discovery.</span></h2>
+            <p class="opacity-70 mb-4 lead">Since 2025, Travelsphere has curated high-end, seamless expeditions for the modern explorer.</p>
+            
+            <div id="feedbackSlider" class="carousel slide testimonial-card" data-bs-ride="carousel">
+              <div class="carousel-inner">
+                <div class="carousel-item active">
+                  <p>"The private villa in the Maldives was life-changing. Impeccable service."</p>
+                  <small class="fw-bold">— Sarah J., London</small>
+                </div>
+                <div class="carousel-item">
+                  <p>"Travelsphere turned our honeymoon into a royal experience in Jaipur."</p>
+                  <small class="fw-bold">— Mark T., New York</small>
+                </div>
+              </div>
+            </div>
+
+            <div class="row g-4 border-top border-secondary border-opacity-25 pt-4">
+              <div class="col-4 stat-box text-center"><h3>150+</h3><small class="opacity-50 fw-bold">LOCATIONS</small></div>
+              <div class="col-4 stat-box text-center"><h3>12k</h3><small class="opacity-50 fw-bold">GUESTS</small></div>
+              <div class="col-4 stat-box text-center"><h3>24/7</h3><small class="opacity-50 fw-bold">CONCIERGE</small></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div id="india-popup" class="popup"><div class="popup-content"><a href="#destinations" class="close-btn">&times;</a><h3>India: Royal Heritage</h3><ul><li>Taj Mahal private sunrise tour.</li><li>Luxury Kerala houseboat.</li></ul><a href="#register" class="btn-main w-100 d-block text-center mt-3">Book This Trip</a></div></div>
+  <div id="greece-popup" class="popup"><div class="popup-content"><a href="#destinations" class="close-btn">&times;</a><h3>Greece: Aegean Dreams</h3><ul><li>VIP Acropolis tour.</li><li>Santorini catamaran cruise.</li></ul><a href="#register" class="btn-main w-100 d-block text-center mt-3">Book This Trip</a></div></div>
+  <div id="italy-popup" class="popup"><div class="popup-content"><a href="#destinations" class="close-btn">&times;</a><h3>Italy: The Grand Tour</h3><ul><li>Vatican after-hours tour.</li><li>Tuscan truffle hunting.</li></ul><a href="#register" class="btn-main w-100 d-block text-center mt-3">Book This Trip</a></div></div>
+  <div id="thailand-popup" class="popup"><div class="popup-content"><a href="#destinations" class="close-btn">&times;</a><h3>Thailand: Exotic Bliss</h3><ul><li>Michelin street food tour.</li><li>Private island hopping.</li></ul><a href="#register" class="btn-main w-100 d-block text-center mt-3">Book This Trip</a></div></div>
+  <div id="london-popup" class="popup"><div class="popup-content"><a href="#destinations" class="close-btn">&times;</a><h3>London: Royal Splendor</h3><ul><li>Crown Jewels viewing.</li><li>The Ritz High Tea.</li></ul><a href="#register" class="btn-main w-100 d-block text-center mt-3">Book This Trip</a></div></div>
+  <div id="maldives-popup" class="popup"><div class="popup-content"><a href="#destinations" class="close-btn">&times;</a><h3>Maldives: Blue Escape</h3><ul><li>Private overwater villa.</li><li>Underwater dining.</li></ul><a href="#register" class="btn-main w-100 d-block text-center mt-3">Book This Trip</a></div></div>
+  <div id="indonesia-popup" class="popup"><div class="popup-content"><a href="#destinations" class="close-btn">&times;</a><h3>Indonesia: Sacred Wild</h3><ul><li>Bali volcano trek.</li><li>Komodo yacht tour.</li></ul><a href="#register" class="btn-main w-100 d-block text-center mt-3">Book This Trip</a></div></div>
+  <div id="brazil-popup" class="popup"><div class="popup-content"><a href="#destinations" class="close-btn">&times;</a><h3>Brazil: Amazon Rhythm</h3><ul><li>Helicopter over Rio.</li><li>Amazon luxury trek.</li></ul><a href="#register" class="btn-main w-100 d-block text-center mt-3">Book This Trip</a></div></div>
+
+  <footer class="py-5 text-center">
+    <div class="mb-4">
+      <a href="#" class="social-link" aria-label="Instagram">Instagram</a>
+      <a href="#" class="social-link" aria-label="Twitter">Twitter</a>
+      <a href="#" class="social-link" aria-label="LinkedIn">LinkedIn</a>
+    </div>
+    <p class="small opacity-40">© 2026 TRAVELSPHERE | EST. 2025</p>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+  <script>
+    window.onscroll = function() {
+      let winScroll = document.body.scrollTop || document.documentElement.scrollTop;
+      let height = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+      let scrolled = (winScroll / height) * 100;
+      document.getElementById("scrollProgress").style.width = scrolled + "%";
+      const nav = document.getElementById('navbar');
+      if (window.scrollY > 40) nav.classList.add('nav-scrolled');
+      else nav.classList.remove('nav-scrolled');
+      // Add this inside your window.onscroll function
+if (scrolled > 90) {
+    document.getElementById("scrollProgress").style.boxShadow = "0 0 20px var(--accent)";
+} else {
+    document.getElementById("scrollProgress").style.boxShadow = "none";
+}
+    };
+
+    function filterDestinations() {
+      const input = document.getElementById('destinationSearch').value.toLowerCase();
+      const items = document.getElementsByClassName('dest-item');
+      for (let i = 0; i < items.length; i++) {
+        const country = items[i].getAttribute('data-name');
+        items[i].style.display = country.includes(input) ? "block" : "none";
+      }
+    }
+
+    function sortPackages(order) {
+        const body = document.getElementById('packageBody');
+        const rows = Array.from(body.querySelectorAll('tr'));
+        rows.sort((a, b) => {
+            let priceA = parseInt(a.getAttribute('data-price'));
+            let priceB = parseInt(b.getAttribute('data-price'));
+            return order === 'asc' ? priceA - priceB : priceB - priceA;
+        });
+        rows.forEach(row => body.appendChild(row));
+    }
+
+    // 10/10 Logic Upgrade: Simulated Loading State
+    function handleRegister(e) {
+        e.preventDefault();
+        const btn = document.getElementById('submitBtn');
+        btn.innerText = "Processing Your Invitation...";
+        btn.disabled = true;
+
+        setTimeout(() => {
+            document.getElementById('regForm').classList.add('d-none');
+            document.getElementById('regSuccess').classList.remove('d-none');
+        }, 1500);
+    }
+
+    function toggleTheme() {
+      const body = document.body;
+      const isLight = body.getAttribute('data-theme') === 'light';
+      if (isLight) {
+        body.removeAttribute('data-theme');
+        document.getElementById('theme-icon').innerText = "🌙";
+      } else {
+        body.setAttribute('data-theme', 'light');
+        document.getElementById('theme-icon').innerText = "☀️";
+      }
+    }
+  </script>
+</body>
+</html>
